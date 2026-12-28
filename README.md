@@ -1,6 +1,6 @@
 # ThreatScan
 
-A small, offline "VirusTotal-style" scanner. You check a file, URL or message text against your own local threat database and a set of detection rules. No internet or API keys needed.
+ThreatScan is an early-stage, offline-first cybersecurity learning tool for reviewing files, URL strings and messages against local threat signatures and heuristic rules. It is designed for student labs and authorized local analysis, not production incident response. No external scanning service or API key is required at runtime; installing dependencies may require internet access.
 
 | Part | Tech | Job |
 |---|---|---|
@@ -28,7 +28,7 @@ Test it: save the text `X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TE
 
 ## How a scan works
 1. The browser sends the file, URL or text to the Node API.
-2. For files, Node computes SHA-256 and MD5 and looks them up in the `signatures` collection. A match is an instant score of 100.
+2. For files, Node computes SHA-256 and MD5 and looks them up in the `signatures` collection. A known hash match sets the final score to 100.
 3. Node sends the content to the Python engine, which returns a score (0-100) and the rules that matched. 35 or more is suspicious, 70 or more is malicious.
 4. Node saves the result in `scans` and returns it to the page.
 
@@ -49,5 +49,31 @@ You can also manage signatures from the Signatures tab. Other tips:
 - Browse the data with MongoDB Compass at `mongodb://127.0.0.1:27017`.
 - Environment variables: `MONGO_URL`, `ENGINE_URL`.
 
-## Limits
-This is a learning project. It detects known hashes and suspicious patterns. It is not a replacement for real antivirus, and "clean" only means nothing known was found.
+## Running engine regression tests
+
+From the repository root, with Python 3.9 or later:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Tests use harmless synthetic input and cover file signatures, entropy, URL and message heuristics, verdict thresholds and score caps. These are engine unit tests only; they do not exercise MongoDB, the Node API or the React interface.
+
+## Safety and privacy
+
+- Run only in a trusted local lab. The current Node API has no authentication and permits cross-origin requests; do not expose it to the internet or other untrusted networks.
+- URL checks inspect the string locally; they do not visit the supplied address.
+- Scan history stores filenames and up to 300 characters of submitted URLs or message text. Use synthetic inputs, never passwords, private messages or personal data.
+- Treat results as triage signals. A clean result does not establish safety; legitimate files and URLs may also trigger rules.
+
+## Contributing
+
+Reproduce bugs using synthetic inputs and include the relevant version, expected behavior and actual behavior. For code changes, include a focused regression test where practical and run the engine test command above. Review dependencies and changes before deployment.
+
+## Project status
+
+This is a student-maintained learning project. External adoption and production readiness have not been established. Future work includes stricter input validation, authenticated access, integration testing, dependency reviews and clearer detection limitations.
+
+## License
+
+Released under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.

@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 .mongo-data/
+__pycache__/
+*.py[cod]
